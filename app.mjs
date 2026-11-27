@@ -92,6 +92,21 @@ async function receiveResult(request, store) {
   return json({ ok: true });
 }
 
+function buildUniqueRanking(contacts) {
+  const ranking = Object.fromEntries(AUDIENCES.map((audience) => [audience, []]));
+  const seen = Object.fromEntries(AUDIENCES.map((audience) => [audience, new Set()]));
+  for (const row of contacts) {
+    if (!AUDIENCES.includes(row.audience)) continue;
+    const list = ranking[row.audience];
+    if (list.length >= 50) continue;
+    const key = String(row.instagram ?? '').trim().toLowerCase();
+    if (!key || seen[row.audience].has(key)) continue;
+    seen[row.audience].add(key);
+    list.push({ name: row.name, score: row.score });
+  }
+  return ranking;
+}
+
 export function createApp({ store, password, secureCookies = false }) {
   const handleAdmin = createAdmin({ password, readBody, store, secureCookies });
   return async (request, pathname = new URL(request.url).pathname) => {
@@ -102,8 +117,7 @@ export function createApp({ store, password, secureCookies = false }) {
       }
       if (pathname === '/api/resultados' && method === 'POST') return await receiveResult(request, store);
       if (pathname === '/api/ranking' && method === 'GET') {
-        const entries = await Promise.all(AUDIENCES.map(async (audience) => [audience, await store.listResults(audience)]));
-        return json(Object.fromEntries(entries));
+        return json(buildUniqueRanking(await store.listContacts()));
       }
       if (banks.has(pathname) && method === 'GET') return json(banks.get(pathname));
       return null;
