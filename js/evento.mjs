@@ -201,12 +201,29 @@ function spawnFinishConfetti(correctCount) {
   }
 }
 
+function animateRanking() {
+  if (reducedMotion.matches) return;
+  const board = document.querySelector('#ranking .ranking');
+  const leftPanel = document.querySelector('#ranking .stand-trivia');
+  const rightPanel = document.querySelector('#ranking .stand-instagram');
+  animateEntrance(board, { y: 14, scale: 0.99, duration: 380, delay: 0 });
+  if (leftPanel && getComputedStyle(leftPanel).display !== 'none') {
+    animateEntrance(leftPanel, { y: 20, scale: 0.98, duration: 460, delay: 90 });
+  }
+  if (rightPanel && getComputedStyle(rightPanel).display !== 'none') {
+    animateEntrance(rightPanel, { y: 20, scale: 0.98, duration: 460, delay: 160 });
+  }
+}
+
 function showScreen(screen) {
   for (const id of ['welcome', 'game', 'finish', 'ranking']) $(id).hidden = id !== screen;
+  document.body.classList.toggle('ranking-view', screen === 'ranking');
   $('ranking-link').hidden = screen === 'ranking' || screen === 'game';
   window.scrollTo(0, 0);
   if (screen === 'welcome') {
     animateWelcome();
+  } else if (screen === 'ranking') {
+    animateRanking();
   } else {
     animateEntrance($(screen), { y: 14, scale: 0.99, duration: 360 });
   }

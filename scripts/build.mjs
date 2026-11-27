@@ -8,7 +8,7 @@ const publicFiles = [
   'js/evento.mjs', 'js/evento-reglas.mjs', 'js/app.js',
   'data/evento.json', 'data/evento-general.json', 'data/preguntas.json',
 ];
-const publicDirs = ['vendor/katex'];
+const publicDirs = ['vendor/katex', 'assets'];
 
 await mkdir(output, { recursive: true });
 await Promise.all([

@@ -31,6 +31,8 @@ const files = new Map([
   ['/css/styles.css', ['css/styles.css', 'text/css; charset=utf-8']],
   ['/js/app.js', ['js/app.js', 'text/javascript; charset=utf-8']],
   ['/data/preguntas.json', ['data/preguntas.json', 'application/json; charset=utf-8']],
+  ['/assets/qr-evento.svg', ['assets/qr-evento.svg', 'image/svg+xml; charset=utf-8']],
+  ['/assets/qr-instagram.svg', ['assets/qr-instagram.svg', 'image/svg+xml; charset=utf-8']],
 ]);
 
 function resolveStaticFile(pathname) {
