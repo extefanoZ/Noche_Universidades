@@ -144,12 +144,12 @@ Identificador 1010.
 
 Identificador 1011.
 
-- **A.** A experiencias en escuelas primarias y secundarias
+- **A.** A escuelas primarias, secundarias y un instituto de Nivel Superior
 - **B.** A cursos de conducción profesional
 - **C.** A entrenamientos deportivos universitarios
 - **D.** A talleres de mantenimiento de vehículos
 
-**Respuesta correcta** — A. A experiencias en escuelas primarias y secundarias
+**Respuesta correcta** — A. A escuelas primarias, secundarias y un instituto de Nivel Superior
 
 [Fuente oficial](https://www.frre.utn.edu.ar/secretaria_de_ciencia_y_tecnologia/investigacion/GIESIN/)
 
@@ -170,12 +170,12 @@ Identificador 1012.
 
 Identificador 1013.
 
-- **A.** El Área de Investigación
+- **A.** La Secretaría de Ciencia y Tecnología
 - **B.** El área de Deportes
 - **C.** El área de Mantenimiento
 - **D.** El área de Ceremonial
 
-**Respuesta correcta** — A. El Área de Investigación
+**Respuesta correcta** — A. La Secretaría de Ciencia y Tecnología
 
 [Fuente oficial](https://www.frre.utn.edu.ar/secretaria_de_ciencia_y_tecnologia/investigacion/)
 
@@ -288,28 +288,28 @@ Identificador 1021.
 Identificador 1022.
 
 - **A.** Su miel
-- **B.** Su seda
-- **C.** Su cera industrial
-- **D.** Su tinta
+- **B.** Su polen
+- **C.** Su cera
+- **D.** Su jalea real
 
 **Respuesta correcta** — A. Su miel
 
 [Fuente oficial](https://www.frre.utn.edu.ar/secretaria_de_ciencia_y_tecnologia/investigacion/Grupo%20LAR/)
 
-### 23. ¿Qué carrera de la UTN Resistencia se orienta al diseño y la operación de plantas de procesos químicos?
+### 23. ¿Cuál de estas carreras de grado ofrece la UTN Resistencia?
 
 Identificador 1023.
 
 - **A.** Ingeniería Química
-- **B.** Ingeniería en Sistemas de Información
-- **C.** Licenciatura en Administración Rural
-- **D.** Ciclo de Licenciatura en Tecnología Educativa
+- **B.** Ingeniería Naval
+- **C.** Ingeniería Aeronáutica
+- **D.** Ingeniería Civil
 
 **Respuesta correcta** — A. Ingeniería Química
 
-[Fuente oficial](https://www.frre.utn.edu.ar/carreras/Carreras_de_Grado/IQ/)
+[Fuente oficial](https://www.frre.utn.edu.ar/carreras/Carreras_de_Grado/)
 
-### 24. ¿Cuántos años de duración tiene Ingeniería Química según su ficha oficial?
+### 24. ¿Cuántos años de duración tiene Ingeniería Química según su Plan de Estudio?
 
 Identificador 1024.
 
@@ -366,15 +366,15 @@ Identificador 1027.
 Identificador 1028.
 
 - **A.** Mecánica, electrónica, informática y control
-- **B.** Química, botánica, zoología y geología
-- **C.** Economía, derecho, historia y turismo
-- **D.** Arquitectura, urbanismo, dibujo y paisajismo
+- **B.** Mecánica, termodinámica, química industrial y metalurgia
+- **C.** Electrónica, telecomunicaciones, acústica y óptica
+- **D.** Informática, estadística, administración y logística
 
 **Respuesta correcta** — A. Mecánica, electrónica, informática y control
 
 [Fuente oficial](https://www.frre.utn.edu.ar/carreras/Carreras_de_Grado/IM/)
 
-### 29. En la presentación de ingreso de la facultad, ¿qué carrera se describe por el desarrollo de software y la gestión de sistemas complejos?
+### 29. En la presentación de ingreso de la facultad, ¿qué carrera se caracteriza por el desarrollo de software y la gestión de sistemas complejos?
 
 Identificador 1029.
 
@@ -413,7 +413,7 @@ Identificador 1031.
 
 [Fuente oficial](https://www.frre.utn.edu.ar/carreras/Carreras_de_Grado/LAR/)
 
-### 32. ¿Cuántos años dura la Licenciatura en Administración Rural según su ficha oficial?
+### 32. ¿Cuántos años dura la Licenciatura en Administración Rural según su Plan de Estudio?
 
 Identificador 1032.
 
@@ -482,19 +482,6 @@ Identificador 2.
 
 Fuente pendiente de documentar.
 
-### 3. ¿En qué provincia está Resistencia?
-
-Identificador 3.
-
-- **A.** Chaco
-- **B.** Corrientes
-- **C.** Formosa
-- **D.** Misiones
-
-**Respuesta correcta** — A. Chaco
-
-Fuente pendiente de documentar.
-
 ### 4. ¿En qué unidad se mide la resistencia eléctrica?
 
 Identificador 4.
@@ -521,7 +508,7 @@ Identificador 5.
 
 Fuente pendiente de documentar.
 
-### 6. ¿Qué parte de un puente colgante sostiene el tablero por medio de tirantes verticales?
+### 6. En un puente colgante, ¿de qué elemento cuelgan los tirantes verticales que sostienen el tablero?
 
 Identificador 6.
 
