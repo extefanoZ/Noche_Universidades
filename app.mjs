@@ -85,10 +85,10 @@ async function receiveResult(request, store) {
   const instagram = instagramHandle(result?.instagram === undefined ? '' : result.instagram);
   const score = AUDIENCES.includes(audience) ? scoreResult(audience, result?.answers) : null;
   if (typeof id !== 'string' || !/^[a-f0-9]{32}$/.test(id) ||
-      !name || name.length > 40 || !AUDIENCES.includes(audience) || instagram === null || score === null) {
+      !name || name.length > 40 || !AUDIENCES.includes(audience) || !instagram || score === null) {
     return json({ error: 'Resultado inválido' }, 400);
   }
-  await store.saveResult({ id, name, audience, instagram: instagram || null, score });
+  await store.saveResult({ id, name, audience, instagram, score });
   return json({ ok: true });
 }
 

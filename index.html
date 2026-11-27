@@ -24,15 +24,43 @@
         <p>Probá cuánto sabés de ingeniería y de la UTN Resistencia.</p>
         <div class="hero-burst" aria-hidden="true"><span>60<span>s</span></span></div>
       </div>
-      <form id="signup" class="card">
+      <form id="signup" class="card" novalidate>
         <h2>Sumate al desafío</h2>
         <p><span id="question-count"></span> preguntas, 60 segundos por pregunta y un comodín 50/50.</p>
         <p class="small">Los aciertos rápidos, consecutivos y de mayor dificultad suman más puntos.</p>
+        <div class="prize-callout">
+          <span class="prize-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/>
+              <path d="M7 6H4a1 1 0 0 0-1 1v1a4 4 0 0 0 4 4M17 6h3a1 1 0 0 1 1 1v1a4 4 0 0 1-4 4"/>
+            </svg>
+          </span>
+          <div class="prize-copy">
+            <strong>¡Hay premios para los primeros lugares!</strong>
+            <p class="small">Los mejores puntajes del ranking se llevan premio.</p>
+          </div>
+        </div>
         <label for="name">Nombre o nombre y apellido</label>
-        <input id="name" name="name" autocomplete="name" required maxlength="40">
-        <label for="instagram">Instagram <span class="optional">(opcional)</span></label>
-        <input id="instagram" name="instagram" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="31" placeholder="@usuario" aria-describedby="instagram-help">
-        <p id="instagram-help" class="small">Dejalo si querés que te etiquetemos al compartir los resultados en redes.</p>
+        <input id="name" name="name" autocomplete="name" required maxlength="40" aria-invalid="false">
+        <label for="instagram">Instagram <span class="required-pill">Obligatorio</span></label>
+        <div class="instagram-field">
+          <input id="instagram" name="instagram" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="31" placeholder="@usuario" required aria-invalid="false" aria-describedby="instagram-help" data-error="instagram-error">
+          <div id="instagram-error" class="field-callout" hidden>
+            <div class="field-callout-card">
+              <span class="field-callout-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9.5"/>
+                  <path d="M12 7.5v5.2M12 16.3h.01"/>
+                </svg>
+              </span>
+              <div class="field-callout-body">
+                <strong id="instagram-error-title">¡Falta tu Instagram!</strong>
+                <span id="instagram-error-text">Es necesario para poder contactarte y otorgar los premios.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p id="instagram-help" class="small">Es obligatorio: lo necesitamos para contactarte y otorgar los premios.</p>
         <p class="small">El ranking muestra tu nombre y tu puntaje en el grupo que elijas.</p>
         <button id="start" type="submit" class="primary" disabled>Empezar a jugar <span aria-hidden="true">→</span></button>
         <fieldset id="audience-picker" class="audience" hidden>

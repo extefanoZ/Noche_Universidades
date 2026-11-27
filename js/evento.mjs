@@ -259,14 +259,145 @@ function revealAudience() {
   title.focus();
 }
 
+let announcer, announceTimer;
+let instagramEdited = false;
+
+function linkFieldError(input, shown) {
+  const errorId = input?.dataset?.error;
+  if (!errorId) return;
+  const ids = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== errorId);
+  if (shown) ids.push(errorId);
+  if (ids.length) input.setAttribute('aria-describedby', ids.join(' '));
+  else input.removeAttribute('aria-describedby');
+}
+
+function announceFieldError(message) {
+  if (!announcer) {
+    announcer = document.createElement('div');
+    announcer.setAttribute('aria-live', 'polite');
+    announcer.className = 'visually-hidden';
+    document.body.append(announcer);
+  }
+  clearTimeout(announceTimer);
+  announcer.textContent = '';
+  announceTimer = setTimeout(() => { announcer.textContent = message; }, 500);
+}
+
+function showInstagramCallout(reason, { announce = false, shake = true } = {}) {
+  const input = $('instagram');
+  const callout = $('instagram-error');
+  const card = callout?.firstElementChild;
+  if (!input || !callout || !card) return;
+
+  const isInvalid = reason === 'invalid';
+  const title = isInvalid ? 'Usuario de Instagram inválido' : '¡Falta tu Instagram!';
+  const text = isInvalid
+    ? 'Ingresá tu usuario sin espacios (con o sin @). Es necesario para otorgar los premios.'
+    : 'Es necesario para poder contactarte y otorgar los premios.';
+
+  $('instagram-error-title').textContent = title;
+  $('instagram-error-text').textContent = text;
+  input.setAttribute('aria-invalid', 'true');
+  linkFieldError(input, true);
+
+  // Cancel active card entrance transforms so fixed anchor positioning stays viewport-relative.
+  $('signup')?.getAnimations().forEach((animation) => animation.cancel());
+
+  const wasHidden = callout.hidden;
+  callout.hidden = false;
+
+  if (!reducedMotion.matches) {
+    card.getAnimations().forEach((animation) => animation.cancel());
+    if (wasHidden) {
+      card.animate([
+        { opacity: 0, transform: 'scale(.86) translateY(4px)' },
+        { opacity: 1, transform: 'scale(1.03) translateY(-1px)', offset: .68 },
+        { opacity: 1, transform: 'none' },
+      ], { duration: 340, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+    } else if (shake) {
+      card.animate([
+        { transform: 'translateX(0) scale(1)' },
+        { transform: 'translateX(-6px) scale(1.02)', offset: .2 },
+        { transform: 'translateX(6px) scale(1.02)', offset: .45 },
+        { transform: 'translateX(-4px) scale(1.01)', offset: .7 },
+        { transform: 'translateX(2px) scale(1)', offset: .85 },
+        { transform: 'translateX(0) scale(1)' },
+      ], { duration: 400, easing: 'ease-out' });
+    }
+    if (shake) {
+      input.getAnimations().forEach((animation) => animation.cancel());
+      input.animate([
+        { transform: 'translateX(0)' },
+        { transform: 'translateX(-5px)', offset: .22 },
+        { transform: 'translateX(5px)', offset: .48 },
+        { transform: 'translateX(-3px)', offset: .74 },
+        { transform: 'translateX(0)' },
+      ], { duration: 340, easing: 'ease-out' });
+    }
+  }
+
+  if (announce) announceFieldError('Instagram: ' + title + ' ' + text);
+}
+
+function hideInstagramCallout({ immediate = false } = {}) {
+  const input = $('instagram');
+  const callout = $('instagram-error');
+  const card = callout?.firstElementChild;
+  if (input) {
+    input.setAttribute('aria-invalid', 'false');
+    linkFieldError(input, false);
+  }
+  clearTimeout(announceTimer);
+  if (announcer) announcer.textContent = '';
+  if (!callout || callout.hidden) return;
+  if (immediate || reducedMotion.matches || !card) {
+    card?.getAnimations().forEach((animation) => animation.cancel());
+    callout.hidden = true;
+    return;
+  }
+  card.getAnimations().forEach((animation) => animation.cancel());
+  const anim = card.animate([
+    { opacity: 1, transform: 'scale(1)' },
+    { opacity: 0, transform: 'scale(.92) translateY(2px)' },
+  ], { duration: 170, easing: 'ease-in' });
+  anim.onfinish = () => {
+    if (input?.getAttribute('aria-invalid') === 'false') callout.hidden = true;
+  };
+}
+
 function begin(event) {
   event.preventDefault();
   if (!banks) return;
-  const name = $('name').value.trim();
-  const instagram = instagramHandle($('instagram').value);
-  $('name').setCustomValidity(name ? '' : 'Ingresá tu nombre.');
-  $('instagram').setCustomValidity(instagram === null ? 'Ingresá el usuario de Instagram, con o sin @.' : '');
-  if (!$('signup').reportValidity()) return;
+  const nameInput = $('name');
+  const instagramInput = $('instagram');
+  const name = nameInput.value.trim();
+  const instagram = instagramHandle(instagramInput.value);
+
+  nameInput.setCustomValidity(name ? '' : 'Ingresá tu nombre.');
+  nameInput.setAttribute('aria-invalid', name ? 'false' : 'true');
+
+  if (!instagram) {
+    const reason = instagram === null ? 'invalid' : 'missing';
+    instagramInput.setCustomValidity(
+      reason === 'invalid'
+        ? 'Ingresá tu usuario de Instagram sin espacios (con o sin @).'
+        : 'Ingresá tu Instagram: es obligatorio para otorgar los premios.',
+    );
+    showInstagramCallout(reason, { announce: false, shake: true });
+  } else {
+    instagramInput.setCustomValidity('');
+    hideInstagramCallout();
+  }
+
+  if (!name) {
+    nameInput.reportValidity();
+    nameInput.focus();
+    return;
+  }
+  if (!instagram) {
+    instagramInput.focus();
+    return;
+  }
 
   if (event.submitter === $('start')) {
     revealAudience();
@@ -502,6 +633,9 @@ function finish() {
   $('summary').textContent = correct + ' de ' + QUESTION_COUNT + ' respuestas correctas.';
   sendStatus('Enviando tu puntaje…');
   $('signup').reset();
+  instagramEdited = false;
+  $('name').setAttribute('aria-invalid', 'false');
+  hideInstagramCallout({ immediate: true });
   $('audience-picker').hidden = true;
   $('start').hidden = false;
   $('start').disabled = false;
@@ -577,7 +711,22 @@ if (location.pathname === '/ranking') {
 } else {
   $('question-count').textContent = QUESTION_COUNT;
   $('signup').addEventListener('submit', begin);
-  for (const id of ['name', 'instagram']) $(id).addEventListener('input', () => $(id).setCustomValidity(''));
+  $('name').addEventListener('input', () => {
+    $('name').setCustomValidity('');
+    $('name').setAttribute('aria-invalid', 'false');
+  });
+  $('instagram').addEventListener('input', () => {
+    instagramEdited = true;
+    $('instagram').setCustomValidity('');
+    hideInstagramCallout();
+  });
+  $('instagram').addEventListener('blur', (event) => {
+    if (!instagramEdited || event.relatedTarget === $('start')) return;
+    const handle = instagramHandle($('instagram').value);
+    if (!handle) {
+      showInstagramCallout(handle === null ? 'invalid' : 'missing', { announce: true, shake: false });
+    }
+  });
   $('half').addEventListener('click', useHalf);
   $('next').addEventListener('click', () => {
     round.index++;
