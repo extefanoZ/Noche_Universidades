@@ -8,6 +8,10 @@ const publicFiles = [
   'js/evento.mjs', 'js/evento-reglas.mjs', 'js/app.js',
   'data/evento.json', 'data/evento-general.json', 'data/preguntas.json',
 ];
+const publicDirs = ['vendor/katex'];
 
 await mkdir(output, { recursive: true });
-await Promise.all(publicFiles.map((path) => cp(new URL(path, root), new URL(path, output))));
+await Promise.all([
+  ...publicFiles.map((path) => cp(new URL(path, root), new URL(path, output))),
+  ...publicDirs.map((path) => cp(new URL(path, root), new URL(path, output), { recursive: true })),
+]);

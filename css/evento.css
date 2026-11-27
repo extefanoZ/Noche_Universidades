@@ -248,9 +248,33 @@ progress.urgent::-moz-progress-bar { background: #ae4c27; }
 .clock.urgent progress {
   animation: urgentBar .75s ease-in-out infinite;
 }
+.question-block {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: .55rem;
+  padding: .24rem .68rem;
+  border-radius: 999px;
+  background: rgba(16, 42, 38, .07);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .74rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
 .question-row { display: flex; align-items: center; gap: .5rem; min-height: 5.4rem; }
-.question-row h1 { flex: 1; font-size: clamp(1.35rem, 4.6vw, 2.1rem); line-height: 1.16; letter-spacing: -.028em; }
+.question-row h1 { flex: 1; font-size: clamp(1.35rem, 4.6vw, 2.1rem); line-height: 1.2; letter-spacing: -.028em; }
 .question-row h1:focus, .finish h1:focus { outline: none; }
+.question-row .katex-display {
+  margin: .6rem 0 .1rem;
+  text-align: left;
+  overflow-x: auto;
+  overflow-y: hidden;
+  font-size: .92em;
+}
+.options .katex, #feedback .katex {
+  font-size: 1.04em;
+}
 .streak-burst {
   flex: 0 0 clamp(3.9rem, 12vw, 5.35rem);
   aspect-ratio: 1;

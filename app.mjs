@@ -1,13 +1,23 @@
 import engineeringBank from './data/evento.json' with { type: 'json' };
 import generalBank from './data/evento-general.json' with { type: 'json' };
 import { createAdmin } from './admin.mjs';
-import { AUDIENCES, QUESTION_COUNT, SECONDS_PER_QUESTION, instagramHandle, pointsFor } from './js/evento-reglas.mjs';
+import {
+  AUDIENCES,
+  QUESTION_COUNT,
+  SECONDS_PER_QUESTION,
+  instagramHandle,
+  isValidEngineeringRound,
+  pointsFor,
+} from './js/evento-reglas.mjs';
 
 const banks = new Map([
   ['/data/evento.json', engineeringBank],
   ['/data/evento-general.json', generalBank],
 ]);
-const questions = new Map([...engineeringBank, ...generalBank].map((question) => [question.id, question]));
+const audienceQuestions = {
+  general: new Map(generalBank.map((question) => [question.id, question])),
+  ingenieria: new Map(engineeringBank.map((question) => [question.id, question])),
+};
 
 const json = (body, status = 200) => Response.json(body, {
   status,
@@ -35,13 +45,15 @@ async function readBody(request) {
   }
 }
 
-function scoreResult(answers) {
-  if (!Array.isArray(answers) || answers.length !== QUESTION_COUNT) return null;
+function scoreResult(audience, answers) {
+  const bankQuestions = audienceQuestions[audience];
+  if (!bankQuestions || !Array.isArray(answers) || answers.length !== QUESTION_COUNT) return null;
   let score = 0;
   let streak = 0;
   const seen = new Set();
+  const selectedQuestions = [];
   for (const answer of answers) {
-    const question = questions.get(answer?.questionId);
+    const question = bankQuestions.get(answer?.questionId);
     if (!question || seen.has(question.id)) return null;
     const { choice, seconds } = answer;
     if (!Number.isInteger(seconds) || seconds < 0 || seconds > SECONDS_PER_QUESTION) return null;
@@ -49,9 +61,11 @@ function scoreResult(answers) {
       return null;
     }
     seen.add(question.id);
+    selectedQuestions.push(question);
     streak = choice === question.respuesta ? streak + 1 : 0;
-    if (streak) score += pointsFor(seconds, streak);
+    if (streak) score += pointsFor(seconds, streak, question.complejidad);
   }
+  if (audience === 'ingenieria' && !isValidEngineeringRound(selectedQuestions)) return null;
   return score;
 }
 
@@ -69,7 +83,7 @@ async function receiveResult(request, store) {
   const name = typeof result?.name === 'string' ? result.name.trim() : '';
   const audience = result?.audience === undefined && typeof result?.phone === 'string' ? 'general' : result?.audience;
   const instagram = instagramHandle(result?.instagram === undefined ? '' : result.instagram);
-  const score = scoreResult(result?.answers);
+  const score = AUDIENCES.includes(audience) ? scoreResult(audience, result?.answers) : null;
   if (typeof id !== 'string' || !/^[a-f0-9]{32}$/.test(id) ||
       !name || name.length > 40 || !AUDIENCES.includes(audience) || instagram === null || score === null) {
     return json({ error: 'Resultado inválido' }, 400);

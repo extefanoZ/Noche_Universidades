@@ -6,7 +6,9 @@
   <meta name="theme-color" content="#102a26">
   <meta name="description" content="Trivia de ingeniería del GIESIN en la UTN Facultad Regional Resistencia.">
   <title>Desafío GIESIN | UTN Resistencia</title>
+  <link rel="stylesheet" href="/vendor/katex/katex.min.css">
   <link rel="stylesheet" href="/css/evento.css">
+  <script defer src="/vendor/katex/katex.min.js"></script>
   <script type="module" src="/js/evento.mjs"></script>
 </head>
 <body>
@@ -25,7 +27,7 @@
       <form id="signup" class="card">
         <h2>Sumate al desafío</h2>
         <p><span id="question-count"></span> preguntas, 60 segundos por pregunta y un comodín 50/50.</p>
-        <p class="small">Los aciertos rápidos y consecutivos suman más puntos.</p>
+        <p class="small">Los aciertos rápidos, consecutivos y de mayor dificultad suman más puntos.</p>
         <label for="name">Nombre o nombre y apellido</label>
         <input id="name" name="name" autocomplete="name" required maxlength="40">
         <label for="instagram">Instagram <span class="optional">(opcional)</span></label>
@@ -53,6 +55,7 @@
         <progress id="time-bar" max="60" value="60" aria-label="Tiempo restante"></progress>
         <span id="seconds" aria-hidden="true">60 s</span>
       </div>
+      <p id="question-block" class="question-block" hidden></p>
       <div class="question-row">
         <h1 id="question" tabindex="-1"></h1>
         <div id="streak" class="streak-burst" hidden><span id="multiplier"></span></div>

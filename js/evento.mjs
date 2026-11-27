@@ -1,4 +1,14 @@
-import { AUDIENCES, QUESTION_COUNT, SECONDS_PER_QUESTION, instagramHandle, multiplier, pointsFor } from './evento-reglas.mjs';
+import {
+  AUDIENCES,
+  BLOCK_LABELS,
+  QUESTION_COUNT,
+  SECONDS_PER_QUESTION,
+  instagramHandle,
+  multiplier,
+  pointsFor,
+  selectRoundQuestions,
+  shuffle,
+} from './evento-reglas.mjs';
 
 const $ = (id) => document.getElementById(id);
 const format = new Intl.NumberFormat('es-AR');
@@ -12,13 +22,34 @@ let banks, round, timer, deadline, answered, lastResultId;
 let sending = false;
 const savedLocally = new Set();
 
-function shuffle(items) {
-  const shuffled = [...items];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+function renderMathText(element, text) {
+  element.replaceChildren();
+  const source = String(text ?? '');
+  if (!source.includes('$') || typeof window.katex?.render !== 'function') {
+    element.textContent = source;
+    return;
   }
-  return shuffled;
+  const mathPattern = /\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g;
+  let lastIndex = 0;
+  let match;
+  while ((match = mathPattern.exec(source)) !== null) {
+    if (match.index > lastIndex) {
+      element.append(document.createTextNode(source.slice(lastIndex, match.index)));
+    }
+    const displayMode = match[1] !== undefined;
+    const expression = (displayMode ? match[1] : match[2]).trim();
+    const container = document.createElement('span');
+    try {
+      window.katex.render(expression, container, { displayMode, throwOnError: false });
+    } catch {
+      container.textContent = expression;
+    }
+    element.append(container);
+    lastIndex = mathPattern.lastIndex;
+  }
+  if (lastIndex < source.length) {
+    element.append(document.createTextNode(source.slice(lastIndex)));
+  }
 }
 
 function animateEntrance(element, { y = 14, scale = 0.99, duration = 360, delay = 0 } = {}) {
@@ -246,7 +277,7 @@ function begin(event) {
   if ($('audience-picker').hidden || !AUDIENCES.includes(audience)) return;
 
   round = {
-    name, audience, instagram, questions: shuffle(banks[audience]).slice(0, QUESTION_COUNT),
+    name, audience, instagram, questions: selectRoundQuestions(audience, banks[audience]),
     answers: [], index: 0, score: 0, streak: 0, usedHalf: false,
   };
   showScreen('game');
@@ -275,7 +306,11 @@ function tick(now) {
 function showQuestion() {
   const question = round.questions[round.index];
   answered = false;
-  $('question').textContent = question.pregunta;
+  const blockBadge = $('question-block');
+  const blockLabel = round.audience === 'ingenieria' ? BLOCK_LABELS[question.bloque] : null;
+  blockBadge.hidden = !blockLabel;
+  blockBadge.textContent = blockLabel ?? '';
+  renderMathText($('question'), question.pregunta);
   $('progress').textContent = 'Pregunta ' + (round.index + 1) + ' de ' + QUESTION_COUNT;
   $('score').textContent = format.format(round.score);
   $('feedback').textContent = '';
@@ -285,6 +320,7 @@ function showQuestion() {
   $('half').disabled = false;
   $('options').replaceChildren();
 
+  if (blockLabel) animateEntrance(blockBadge, { y: 8, scale: 1, duration: 240 });
   animateEntrance($('question'), { y: 12, scale: 1, duration: 300 });
 
   shuffle(question.opciones.map((_, index) => index)).forEach((index, position) => {
@@ -295,7 +331,7 @@ function showQuestion() {
     button.dataset.index = index;
     letter.className = 'option-letter';
     letter.textContent = 'ABCD'[position];
-    label.textContent = question.opciones[index];
+    renderMathText(label, question.opciones[index]);
     button.append(letter, label);
     button.addEventListener('click', () => answer(index));
     $('options').append(button);
@@ -336,7 +372,7 @@ function answer(choice) {
   const correct = choice === question.respuesta;
   round.streak = correct ? round.streak + 1 : 0;
   const previousScore = round.score;
-  const earned = correct ? pointsFor(seconds, round.streak) : 0;
+  const earned = correct ? pointsFor(seconds, round.streak, question.complejidad) : 0;
   round.score += earned;
   round.answers.push({ questionId: question.id, choice, seconds: choice === null ? 0 : seconds });
   paintClock(now);
@@ -359,11 +395,17 @@ function answer(choice) {
   }
 
   const rightAnswer = question.opciones[question.respuesta];
-  $('feedback').className = correct ? 'feedback-ok' : 'feedback-bad';
-  $('feedback').textContent = correct
-    ? '¡Correcto! +' + format.format(earned) + ' pts'
-    : (choice === null ? 'Se terminó el tiempo. ' : 'Respuesta incorrecta. ') + 'La respuesta era ' + rightAnswer + '.';
-  animateEntrance($('feedback'), { y: 6, scale: 1, duration: 220 });
+  const feedbackEl = $('feedback');
+  feedbackEl.className = correct ? 'feedback-ok' : 'feedback-bad';
+  if (correct) {
+    feedbackEl.textContent = '¡Correcto! +' + format.format(earned) + ' pts';
+  } else {
+    renderMathText(
+      feedbackEl,
+      (choice === null ? 'Se terminó el tiempo. ' : 'Respuesta incorrecta. ') + 'La respuesta era ' + rightAnswer + '.',
+    );
+  }
+  animateEntrance(feedbackEl, { y: 6, scale: 1, duration: 220 });
 
   $('half').disabled = true;
   $('next').hidden = false;

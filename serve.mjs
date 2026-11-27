@@ -19,17 +19,28 @@ const store = SUPABASE_URL || SUPABASE_SECRET_KEY
 const app = createApp({ store, password: GIESIN_ADMIN_PASSWORD });
 
 const files = new Map([
-  ['/', ['index.html', 'text/html']],
-  ['/index.html', ['index.html', 'text/html']],
-  ['/ranking', ['index.html', 'text/html']],
-  ['/clasico.html', ['clasico.html', 'text/html']],
-  ['/css/evento.css', ['css/evento.css', 'text/css']],
-  ['/js/evento.mjs', ['js/evento.mjs', 'text/javascript']],
-  ['/js/evento-reglas.mjs', ['js/evento-reglas.mjs', 'text/javascript']],
-  ['/css/styles.css', ['css/styles.css', 'text/css']],
-  ['/js/app.js', ['js/app.js', 'text/javascript']],
-  ['/data/preguntas.json', ['data/preguntas.json', 'application/json']],
+  ['/', ['index.html', 'text/html; charset=utf-8']],
+  ['/index.html', ['index.html', 'text/html; charset=utf-8']],
+  ['/ranking', ['index.html', 'text/html; charset=utf-8']],
+  ['/clasico.html', ['clasico.html', 'text/html; charset=utf-8']],
+  ['/css/evento.css', ['css/evento.css', 'text/css; charset=utf-8']],
+  ['/js/evento.mjs', ['js/evento.mjs', 'text/javascript; charset=utf-8']],
+  ['/js/evento-reglas.mjs', ['js/evento-reglas.mjs', 'text/javascript; charset=utf-8']],
+  ['/vendor/katex/katex.min.css', ['vendor/katex/katex.min.css', 'text/css; charset=utf-8']],
+  ['/vendor/katex/katex.min.js', ['vendor/katex/katex.min.js', 'text/javascript; charset=utf-8']],
+  ['/css/styles.css', ['css/styles.css', 'text/css; charset=utf-8']],
+  ['/js/app.js', ['js/app.js', 'text/javascript; charset=utf-8']],
+  ['/data/preguntas.json', ['data/preguntas.json', 'application/json; charset=utf-8']],
 ]);
+
+function resolveStaticFile(pathname) {
+  const mapped = files.get(pathname);
+  if (mapped) return mapped;
+  if (/^\/vendor\/katex\/fonts\/[A-Za-z0-9_-]+\.woff2$/.test(pathname)) {
+    return [pathname.slice(1), 'font/woff2'];
+  }
+  return null;
+}
 
 const host = '127.0.0.1';
 const port = Number(process.argv[2] ?? 4173);
@@ -49,15 +60,15 @@ const server = createServer(async (request, response) => {
       response.writeHead(405, { Allow: 'GET, HEAD' }).end();
       return;
     }
-    const file = files.get(url.pathname);
+    const file = resolveStaticFile(url.pathname);
     if (!file) {
       response.writeHead(404).end();
       return;
     }
-    const [path, mimeType] = file;
+    const [path, contentType] = file;
     const body = await readFile(new URL(path, import.meta.url));
     response.writeHead(200, {
-      'Content-Type': mimeType + '; charset=utf-8',
+      'Content-Type': contentType,
       'Content-Length': body.length,
       'Cache-Control': 'no-store',
     });
